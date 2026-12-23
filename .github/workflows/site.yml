@@ -1,0 +1,94 @@
+name: Site ON / OFF
+
+on:
+  # L'interrupteur : onglet Actions > Site ON / OFF > Run workflow
+  workflow_dispatch:
+    inputs:
+      state:
+        description: "Etat du site"
+        type: choice
+        options: ["ON", "OFF"]
+        default: "ON"
+  # Un push publie la nouvelle version, sans rallumer un site eteint
+  push:
+    branches: [main]
+
+permissions:
+  contents: write # enregistre l'etat dans .github/site-state
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Lire l'etat voulu
+        id: state
+        env:
+          REQUESTED: ${{ inputs.state }}
+        run: |
+          STATE="$REQUESTED"
+          if [ -z "$STATE" ]; then
+            STATE="$(cat .github/site-state 2>/dev/null || echo OFF)"
+          fi
+          if [ "$STATE" != "ON" ]; then STATE=OFF; fi
+          echo "value=$STATE" >> "$GITHUB_OUTPUT"
+          echo "Site : $STATE" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/configure-pages@v6
+        id: pages
+
+      - uses: actions/setup-node@v7
+        if: steps.state.outputs.value == 'ON'
+        with:
+          node-version: 24
+
+      - name: Construire le portfolio
+        if: steps.state.outputs.value == 'ON'
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          npm ci
+          npx ng build --base-href "${BASE_PATH%/}/"
+          mkdir _site
+          cp -r dist/*/browser/. _site/
+          cp _site/index.html _site/404.html
+
+      - name: Preparer la page Pas disponible
+        if: steps.state.outputs.value == 'OFF'
+        run: |
+          mkdir _site
+          cp offline/index.html _site/index.html
+          cp offline/index.html _site/404.html
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - uses: actions/deploy-pages@v5
+        id: deploy
+
+      - name: Memoriser l'etat
+        env:
+          STATE: ${{ steps.state.outputs.value }}
+        run: |
+          echo "$STATE" > .github/site-state
+          git add .github/site-state
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Site $STATE"
+          git pull --rebase origin main
+          git push origin HEAD:main

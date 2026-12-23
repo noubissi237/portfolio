@@ -1,0 +1,81 @@
+<header class="hero">
+  <nav class="wrap nav">
+    <a href="#projects">{{ t().nav.projects }}</a>
+    <a href="#skills">{{ t().nav.skills }}</a>
+    <a href="#contact">{{ t().nav.contact }}</a>
+    <button
+      type="button"
+      class="lang"
+      (click)="toggleLang()"
+      [attr.lang]="lang() === 'de' ? 'en' : 'de'"
+    >
+      {{ lang() === 'de' ? 'English' : 'Deutsch' }}
+    </button>
+  </nav>
+
+  <div class="wrap intro">
+    <h1>{{ profile.name }}</h1>
+    <p class="role">{{ t().role }}</p>
+    <p class="text">{{ t().intro }}</p>
+  </div>
+
+  <ol class="wrap path" [attr.aria-label]="t().pathLabel">
+    @for (step of t().path; track $index) {
+      <li>
+        <span class="period">{{ step.period }}</span>
+        <strong>{{ step.title }}</strong>
+        <span>{{ step.place }}</span>
+      </li>
+    }
+  </ol>
+</header>
+
+<main class="wrap">
+  <section id="projects">
+    <h2>{{ t().nav.projects }}</h2>
+    <div class="rows">
+      @for (project of t().projects; track $index) {
+        <article>
+          <h3>{{ project.title }}</h3>
+          <div>
+            <p>{{ project.description }}</p>
+            <p class="meta">{{ project.role }}<br />{{ project.stack.join(', ') }}</p>
+            @if (project.link) {
+              <a [href]="project.link">{{ t().projectLink }}</a>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section id="skills">
+    <h2>{{ t().nav.skills }}</h2>
+    <dl class="rows">
+      @for (skill of t().skills; track $index) {
+        <div>
+          <dt>{{ skill.name }}</dt>
+          <dd>{{ skill.items }}</dd>
+        </div>
+      }
+    </dl>
+  </section>
+
+  <section id="contact">
+    <h2>{{ t().nav.contact }}</h2>
+    <div>
+      @if (profile.email) {
+        <p>{{ t().contactText }}</p>
+        <a class="email" [href]="'mailto:' + profile.email">{{ profile.email }}</a>
+      }
+      <p class="links">
+        @if (profile.github) {
+          <a [href]="profile.github">GitHub</a>
+        }
+        @if (profile.linkedin) {
+          <a [href]="profile.linkedin">LinkedIn</a>
+        }
+      </p>
+    </div>
+  </section>
+</main>

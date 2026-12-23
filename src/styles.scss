@@ -1,0 +1,57 @@
+@import url('@fontsource-variable/schibsted-grotesk');
+
+:root {
+  --green: #0f4a3c;
+  --mint: #c3dcd2;
+  --yellow: #f5bd1f;
+  --text: #17211d;
+  --muted: #55635c;
+  --line: #d3dcd7;
+  --focus: var(--green);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--text);
+  font:
+    1.0625rem/1.6 'Schibsted Grotesk Variable',
+    system-ui,
+    sans-serif;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+main a {
+  color: var(--green);
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
